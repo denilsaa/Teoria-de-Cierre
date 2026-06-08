@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Mapa mental - Teoría de cierre PMBOK 6</title>
+<style>
+  :root{
+    --ink:#10233f;
+    --muted:#47617c;
+    --blue:#0f5d8f;
+    --sky:#e9f6ff;
+    --green:#1f7a5a;
+    --mint:#ebfbf4;
+    --orange:#bd6416;
+    --cream:#fff7e9;
+    --purple:#694aa6;
+    --lav:#f3eeff;
+    --red:#9d3146;
+    --rose:#fff0f3;
+    --line:#9db6ca;
+    --paper:#fbfdff;
+  }
+  *{box-sizing:border-box}
+  html, body{margin:0; padding:0; background:#dfe7ef; color:var(--ink); font-family: Arial, Helvetica, sans-serif;}
+  .toolbar{position:fixed; top:12px; right:12px; z-index:20; display:flex; gap:8px;}
+  .toolbar button{border:0; border-radius:999px; background:#10233f; color:white; padding:10px 16px; font-weight:700; cursor:pointer; box-shadow:0 6px 16px rgba(0,0,0,.18)}
+  .page{
+    width:297mm;
+    height:210mm;
+    margin:14px auto;
+    padding:7mm 8mm 6mm;
+    background:var(--paper);
+    border-radius:12px;
+    box-shadow:0 12px 35px rgba(0,0,0,.18);
+    position:relative;
+    overflow:hidden;
+  }
+  .page:before{content:""; position:absolute; inset:0; background:radial-gradient(circle at 50% 47%, rgba(15,93,143,.10), transparent 20%), radial-gradient(circle at 8% 90%, rgba(31,122,90,.08), transparent 22%), radial-gradient(circle at 92% 12%, rgba(105,74,166,.08), transparent 20%); pointer-events:none;}
+  header{position:relative; z-index:2; display:grid; grid-template-columns: 1.25fr .95fr; gap:14px; align-items:start; border-bottom:2px solid #d9e7f2; padding-bottom:5px;}
+  .title h1{margin:0; font-size:25px; letter-spacing:.2px; text-transform:uppercase; color:#0b2947; line-height:1.05;}
+  .title p{margin:4px 0 0; color:var(--blue); font-size:13px; font-weight:700;}
+  .student{display:grid; grid-template-columns: 1fr 1fr; gap:4px 10px; font-size:10.8px; color:var(--muted); background:white; border:1px solid #dbe8f2; border-radius:10px; padding:6px 8px;}
+  .student b{color:#10233f}
+  .student .full{grid-column:1 / span 2;}
+  .mindmap{position:relative; z-index:2; height:166mm; margin-top:5px;}
+  svg.lines{position:absolute; inset:0; width:100%; height:100%; z-index:1; pointer-events:none;}
+  .node{position:absolute; z-index:3; background:white; border:1.6px solid #d8e5ef; border-radius:15px; box-shadow:0 7px 17px rgba(38,69,95,.11); padding:8px 10px;}
+  .node h2{margin:0 0 4px; font-size:14px; line-height:1.12; display:flex; align-items:center; gap:6px;}
+  .node ul{margin:0; padding-left:16px; font-size:9.9px; line-height:1.24; color:#263e56;}
+  .node li{margin:1px 0;}
+  .node p{margin:0; font-size:10px; line-height:1.25; color:#263e56;}
+  .tag{font-size:10px; border-radius:999px; padding:2px 7px; color:white; font-weight:700; white-space:nowrap;}
+  .center{left:50%; top:50%; transform:translate(-50%,-50%); width:240px; min-height:122px; border-radius:24px; text-align:center; padding:13px 15px; background:linear-gradient(135deg,#0b2947,#11679a); color:white; border:0; box-shadow:0 12px 28px rgba(11,41,71,.28);}
+  .center h2{display:block; font-size:17px; margin:0 0 5px; color:white; text-transform:uppercase; letter-spacing:.25px;}
+  .center p{color:#e8f6ff; font-size:11px; line-height:1.35; margin:0;}
+  .center .mini{margin-top:8px; display:inline-block; background:rgba(255,255,255,.16); border:1px solid rgba(255,255,255,.3); padding:4px 8px; border-radius:999px; font-weight:700; font-size:10px; color:white;}
+  .concepto{left:0; top:4mm; width:252px; background:var(--sky); border-color:#b7dbf3;}
+  .concepto h2{color:var(--blue)} .concepto .tag{background:var(--blue)}
+  .actividades{right:0; top:2mm; width:305px; background:var(--mint); border-color:#bde8d5;}
+  .actividades h2{color:var(--green)} .actividades .tag{background:var(--green)}
+  .entradas{left:0; top:62mm; width:285px; background:var(--cream); border-color:#f1d3ad;}
+  .entradas h2{color:var(--orange)} .entradas .tag{background:var(--orange)}
+  .herramientas{right:0; top:61mm; width:286px; background:var(--lav); border-color:#d5c8f6;}
+  .herramientas h2{color:var(--purple)} .herramientas .tag{background:var(--purple)}
+  .salidas{left:0; bottom:5mm; width:325px; background:#edf8ff; border-color:#c4e5f7;}
+  .salidas h2{color:#08729a} .salidas .tag{background:#08729a}
+  .importancia{right:0; bottom:5mm; width:330px; background:var(--rose); border-color:#f2bdc8;}
+  .importancia h2{color:var(--red)} .importancia .tag{background:var(--red)}
+  .checklist{left:50%; transform:translateX(-50%); bottom:0mm; width:240px; padding:8px 10px; background:white; border:2px dashed #b7c7d6; border-radius:16px; text-align:left;}
+  .checklist h2{font-size:12.4px; color:#0b2947; justify-content:center; margin-bottom:4px;}
+  .check-grid{display:grid; grid-template-columns:1fr 1fr; gap:2px 8px; font-size:9.3px; color:#34495e;}
+  .pill{display:inline-block; margin-top:4px; font-size:9px; font-weight:700; color:#5c6f84; background:#f2f6fa; border-radius:999px; padding:3px 7px;}
+  .note{position:absolute; left:50%; top:10mm; transform:translateX(-50%); width:245px; text-align:center; font-size:9.6px; color:#47617c; background:rgba(255,255,255,.8); border:1px solid #dfe9f2; border-radius:999px; padding:5px 8px; z-index:4;}
+  footer{position:absolute; left:8mm; right:8mm; bottom:3.2mm; z-index:5; display:flex; justify-content:space-between; align-items:center; font-size:8.7px; color:#6a7e92; border-top:1px solid #e1ebf4; padding-top:3px;}
+  .strong{font-weight:700; color:#10233f}
+  @media print{
+    html, body{background:white; width:297mm; height:210mm;}
+    .toolbar{display:none}
+    .page{margin:0; border-radius:0; box-shadow:none; width:297mm; height:210mm;}
+    @page{size:A4 landscape; margin:0;}
+  }
+</style>
+</head>
+<body>
+  <div class="toolbar"><button onclick="window.print()">Imprimir / Guardar PDF</button></div>
+  <main class="page">
+    <header>
+      <section class="title">
+        <h1>Mapa mental: Teoría de cierre de proyecto</h1>
+        <p>Basado en PMBOK 6 - Grupo de Procesos de Cierre - Proceso: Cerrar el Proyecto o Fase</p>
+      </section>
+      <section class="student" aria-label="Datos personales del estudiante">
+        <div class="full"><b>Estudiante:</b> Denilson Asis Saavedra Mamani</div>
+        <div><b>Carrera:</b> Ing. de Sistemas Informáticos</div>
+        <div><b>Universidad:</b> UNIVALLE - La Paz</div>
+        <div><b>Materia:</b> Gestión de Proyectos</div>
+        <div><b>Fecha:</b> 08/06/2026</div>
+      </section>
+    </header>
+
+    <section class="mindmap" aria-label="Mapa mental de cierre según PMBOK 6">
+      <svg class="lines" viewBox="0 0 1050 610" preserveAspectRatio="none">
+        <defs>
+          <marker id="dot" markerWidth="8" markerHeight="8" refX="4" refY="4">
+            <circle cx="4" cy="4" r="3" fill="#8caac0" />
+          </marker>
+        </defs>
+        <path d="M525 305 C410 210 310 95 210 82" fill="none" stroke="#9db6ca" stroke-width="3" marker-end="url(#dot)"/>
+        <path d="M525 305 C675 190 810 75 930 82" fill="none" stroke="#9db6ca" stroke-width="3" marker-end="url(#dot)"/>
+        <path d="M525 305 C390 315 240 330 145 330" fill="none" stroke="#9db6ca" stroke-width="3" marker-end="url(#dot)"/>
+        <path d="M525 305 C660 315 820 328 940 330" fill="none" stroke="#9db6ca" stroke-width="3" marker-end="url(#dot)"/>
+        <path d="M525 305 C390 425 260 510 150 545" fill="none" stroke="#9db6ca" stroke-width="3" marker-end="url(#dot)"/>
+        <path d="M525 305 C680 425 805 505 930 545" fill="none" stroke="#9db6ca" stroke-width="3" marker-end="url(#dot)"/>
+        <path d="M525 370 C525 430 525 492 525 545" fill="none" stroke="#9db6ca" stroke-width="3" marker-end="url(#dot)"/>
+      </svg>
+
+      <div class="note"><b>Idea clave:</b> cerrar no es “terminar y ya”, es formalizar, comprobar, entregar y aprender.</div>
+
+      <article class="node center">
+        <h2>Cierre del proyecto o fase</h2>
+        <p>Proceso que finaliza formalmente todas las actividades del proyecto, una fase o un contrato, dejando evidencia de aceptación y aprendizaje.</p>
+        <span class="mini">PMBOK 6: integración + cierre</span>
+      </article>
+
+      <article class="node concepto">
+        <h2><span class="tag">1</span> Concepto y propósito</h2>
+        <ul>
+          <li>Etapa final del ciclo de vida del proyecto o de una fase.</li>
+          <li>Verifica que el alcance y los objetivos fueron cumplidos.</li>
+          <li>Confirma la aceptación formal del cliente, patrocinador o usuario.</li>
+          <li>Evita pendientes ocultos: documentos incompletos, aprobaciones abiertas o responsabilidades sin cerrar.</li>
+          <li>Permite entregar el producto, servicio o resultado al área que lo operará.</li>
+        </ul>
+      </article>
+
+      <article class="node actividades">
+        <h2><span class="tag">2</span> Actividades más importantes de la etapa</h2>
+        <ul>
+          <li><b>Validar entregables:</b> revisar que lo producido coincide con requisitos, alcance y criterios de aceptación.</li>
+          <li><b>Obtener aceptación:</b> registrar aprobación formal del cliente o patrocinador.</li>
+          <li><b>Evaluar desempeño:</b> comparar plan vs. resultado en alcance, tiempo, costo, calidad, riesgos y cambios.</li>
+          <li><b>Cerrar acuerdos:</b> verificar contratos, pagos, garantías y documentos de proveedores.</li>
+          <li><b>Documentar lecciones:</b> guardar aciertos, errores, causas y recomendaciones para futuros proyectos.</li>
+          <li><b>Liberar recursos:</b> cerrar roles, devolver equipos y reasignar personal.</li>
+          <li><b>Comunicar cierre:</b> informar oficialmente que el proyecto o fase terminó.</li>
+        </ul>
+      </article>
+
+      <article class="node entradas">
+        <h2><span class="tag">3</span> Entradas clave</h2>
+        <ul>
+          <li><b>Acta de constitución:</b> objetivos, justificación y autoridad inicial.</li>
+          <li><b>Plan para la dirección:</b> líneas base y planes subsidiarios.</li>
+          <li><b>Documentos del proyecto:</b> riesgos, cambios, problemas, calidad, interesados y lecciones.</li>
+          <li><b>Entregables aceptados:</b> evidencia de validación previa.</li>
+          <li><b>Documentos de negocio:</b> caso de negocio y plan de beneficios.</li>
+          <li><b>Acuerdos y adquisiciones:</b> contratos, órdenes y registros de compras.</li>
+        </ul>
+      </article>
+
+      <article class="node herramientas">
+        <h2><span class="tag">4</span> Herramientas y técnicas</h2>
+        <ul>
+          <li><b>Juicio de expertos:</b> apoyo de dirección, equipo, cliente, legal, finanzas y compras.</li>
+          <li><b>Análisis de documentos:</b> revisión de contratos, informes, cambios y entregables.</li>
+          <li><b>Análisis de variación:</b> diferencias entre lo planificado y lo ejecutado.</li>
+          <li><b>Análisis de tendencias:</b> comportamiento del proyecto y posibles causas.</li>
+          <li><b>Reuniones de cierre:</b> aceptación, retrospectiva, entrega final y cierre administrativo.</li>
+        </ul>
+        <span class="pill">En PMBOK 6 el cierre se apoya en evidencia, no en suposiciones.</span>
+      </article>
+
+      <article class="node salidas">
+        <h2><span class="tag">5</span> Salidas o resultados del cierre</h2>
+        <ul>
+          <li><b>Transición final:</b> entrega del producto, servicio o resultado al cliente, operación o mantenimiento.</li>
+          <li><b>Informe final:</b> resumen de desempeño, objetivos logrados, variaciones, beneficios, riesgos y problemas.</li>
+          <li><b>Actualización documental:</b> registros del proyecto corregidos y completados.</li>
+          <li><b>Activos organizacionales:</b> archivos históricos, plantillas, bases de conocimiento y lecciones aprendidas.</li>
+          <li><b>Aceptación y cierre formal:</b> constancia de que no quedan actividades principales pendientes.</li>
+        </ul>
+      </article>
+
+      <article class="node importancia">
+        <h2><span class="tag">6</span> Importancia para la gestión del proyecto</h2>
+        <ul>
+          <li>Brinda evidencia para auditorías, trazabilidad y control institucional.</li>
+          <li>Reduce reclamos posteriores porque deja acuerdos y entregables documentados.</li>
+          <li>Permite medir si el proyecto generó valor respecto al caso de negocio.</li>
+          <li>Mejora futuros proyectos mediante conocimiento reutilizable.</li>
+          <li>Libera presupuesto, personas, equipos, contratos y responsabilidades.</li>
+          <li>Diferencia entre <b>cierre administrativo</b> y <b>cierre contractual</b>.</li>
+        </ul>
+      </article>
+
+      <article class="node checklist">
+        <h2>Checklist rápido de cierre</h2>
+        <div class="check-grid">
+          <span>□ Entregables aceptados</span>
+          <span>□ Contratos revisados</span>
+          <span>□ Informe final aprobado</span>
+          <span>□ Lecciones registradas</span>
+          <span>□ Documentos archivados</span>
+          <span>□ Recursos liberados</span>
+          <span>□ Cierre comunicado</span>
+          <span>□ Evidencias guardadas</span>
+        </div>
+      </article>
+    </section>
+
+    <footer>
+      <span><span class="strong">Resumen:</span> La teoría de cierre asegura aceptación, documentación, transferencia y aprendizaje del proyecto.</span>
+      <span>Formato listo para imprimir en PDF - A4 horizontal</span>
+    </footer>
+  </main>
+</body>
+</html>
